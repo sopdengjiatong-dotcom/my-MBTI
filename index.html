@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的简易 MBTI 测试</title>
+    <style>
+        /* CSS：负责好看 */
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f0f2f5; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        #quiz-container { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 90%; max-width: 500px; text-align: center; }
+        .progress-bar { width: 100%; height: 8px; background: #eee; border-radius: 4px; margin-bottom: 20px; overflow: hidden; }
+        #progress { width: 0%; height: 100%; background: #6c5ce7; transition: 0.3s; }
+        .option-btn { display: block; width: 100%; padding: 12px; margin: 10px 0; border: 2px solid #e0e0e0; border-radius: 8px; cursor: pointer; transition: all 0.2s; background: white; font-size: 16px; }
+        .option-btn:hover { background: #f8f9ff; border-color: #6c5ce7; color: #6c5ce7; }
+        #result { display: none; }
+        h2 { color: #2d3436; }
+        .type-tag { font-size: 48px; color: #6c5ce7; font-weight: bold; margin: 20px 0; }
+    </style>
+</head>
+<body>
+
+<div id="quiz-container">
+    <div class="progress-bar"><div id="progress"></div></div>
+
+    <div id="question-section">
+        <h2 id="question-text">正在加载题目...</h2>
+        <div id="options">
+            <button class="option-btn" onclick="nextQuestion('E')">选项 A</button>
+            <button class="option-btn" onclick="nextQuestion('I')">选项 B</button>
+        </div>
+    </div>
+
+    <div id="result">
+        <h2>你的测试结果是：</h2>
+        <div class="type-tag" id="mbti-type">ENFP</div>
+        <p id="mbti-desc">加载描述中...</p>
+        <button class="option-btn" onclick="location.reload()">重新测试</button>
+    </div>
+</div>
+
+<script>
+    // JavaScript：负责逻辑
+    const questions = [
+        { q: "在社交聚会上，你通常是？", a: "精力充沛地与多人交谈", aType: "E", b: "安静地与熟悉的人交谈", bType: "I" },
+        { q: "你更倾向于关注？", a: "未来的各种可能性", aType: "N", b: "眼下的实际细节", bType: "S" },
+        { q: "做决定时，你更看重？", a: "逻辑与公平", aType: "T", b: "情感与他人的感受", bType: "F" },
+        { q: "你的生活风格更接近？", a: "随遇而安，保持灵活", aType: "P", b: "有计划，井井有条", bType: "J" }
+    ];
+
+    let currentIdx = 0;
+    let scores = { E:0, I:0, N:0, S:0, T:0, F:0, P:0, J:0 };
+
+    function showQuestion() {
+        const q = questions[currentIdx];
+        document.getElementById('question-text').innerText = q.q;
+        const btns = document.querySelectorAll('.option-btn');
+        btns[0].innerText = q.a;
+        btns[0].onclick = () => nextQuestion(q.aType);
+        btns[1].innerText = q.b;
+        btns[1].onclick = () => nextQuestion(q.bType);
+        document.getElementById('progress').style.width = (currentIdx / questions.length) * 100 + "%";
+    }
+
+    function nextQuestion(type) {
+        scores[type]++;
+        currentIdx++;
+        if (currentIdx < questions.length) {
+            showQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        document.getElementById('question-section').style.display = 'none';
+        document.getElementById('result').style.display = 'block';
+        document.getElementById('progress').style.width = "100%";
+
+        // 简单的得分判定
+        let type = "";
+        type += scores.E >= scores.I ? "E" : "I";
+        type += scores.N >= scores.S ? "N" : "S";
+        type += scores.T >= scores.F ? "T" : "F";
+        type += scores.J >= scores.P ? "J" : "P";
+
+        document.getElementById('mbti-type').innerText = type;
+        document.getElementById('mbti-desc').innerText = "你是一个充满魅力的 " + type + "！(这只是个简易演示版)";
+    }
+
+    // 初始化第一题
+    showQuestion();
+</script>
+
+</body>
+</html>
